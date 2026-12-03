@@ -12,6 +12,10 @@ export class Player {
   private readonly body = new THREE.Group();
   private readonly leftLeg = new THREE.Group();
   private readonly rightLeg = new THREE.Group();
+  private readonly leftKnee = new THREE.Group();
+  private readonly rightKnee = new THREE.Group();
+  private readonly leftFoot = new THREE.Group();
+  private readonly rightFoot = new THREE.Group();
   private readonly leftArm = new THREE.Group();
   private readonly rightArm = new THREE.Group();
   private readonly groundY = 0.06;
@@ -24,13 +28,13 @@ export class Player {
     this.mesh = new THREE.Group();
     this.mesh.position.set(0, this.groundY, 0);
 
-    const skin = new THREE.MeshStandardMaterial({ color: 0xd99a73, roughness: 0.8 });
-    const jacket = new THREE.MeshStandardMaterial({ color: 0x171a20, roughness: 0.94 });
-    const jacketLight = new THREE.MeshStandardMaterial({ color: 0x252932, roughness: 0.92 });
-    const pants = new THREE.MeshStandardMaterial({ color: 0xe6d9b8, roughness: 0.96 });
-    const pantsLight = new THREE.MeshStandardMaterial({ color: 0xcdbf9e, roughness: 0.98 });
-    const shoeMaterial = new THREE.MeshStandardMaterial({ color: 0xb87849, roughness: 0.88 });
-    const hair = new THREE.MeshStandardMaterial({ color: 0x684020, roughness: 0.96 });
+    const skin = new THREE.MeshStandardMaterial({ color: 0xd99a73, roughness: 0.8, flatShading: true });
+    const jacket = new THREE.MeshStandardMaterial({ color: 0x171a20, roughness: 0.94, flatShading: true });
+    const jacketLight = new THREE.MeshStandardMaterial({ color: 0x252932, roughness: 0.92, flatShading: true });
+    const pants = new THREE.MeshStandardMaterial({ color: 0xe6d9b8, roughness: 0.96, flatShading: true });
+    const pantsLight = new THREE.MeshStandardMaterial({ color: 0xcdbf9e, roughness: 0.98, flatShading: true });
+    const shoeMaterial = new THREE.MeshStandardMaterial({ color: 0xb87849, roughness: 0.88, flatShading: true });
+    const hair = new THREE.MeshStandardMaterial({ color: 0x684020, roughness: 0.96, flatShading: true });
     const eye = new THREE.MeshStandardMaterial({ color: 0x292729, roughness: 0.44 });
     const trim = new THREE.MeshStandardMaterial({ color: 0xd33727, roughness: 0.72 });
 
@@ -126,33 +130,45 @@ export class Player {
     // Articulated legs: geometry hangs below the hip pivots, so the run cycle bends naturally.
     this.leftLeg.position.set(-0.18, 0.99, 0);
     this.rightLeg.position.set(0.18, 0.99, 0);
-    for (const leg of [this.leftLeg, this.rightLeg]) {
-      const looseTrouser = this.shadowMesh(new THREE.CapsuleGeometry(0.205, 0.58, 7, 14), pants);
-      looseTrouser.scale.set(1, 1.04, 0.96);
-      looseTrouser.position.y = -0.43;
-      leg.add(looseTrouser);
+    const legParts = [
+      { leg: this.leftLeg, knee: this.leftKnee, foot: this.leftFoot },
+      { leg: this.rightLeg, knee: this.rightKnee, foot: this.rightFoot }
+    ];
+    for (const { leg, knee, foot } of legParts) {
+      const upperTrouser = this.shadowMesh(new THREE.CapsuleGeometry(0.22, 0.34, 7, 14), pants);
+      upperTrouser.scale.set(1, 1.08, 0.98);
+      upperTrouser.position.y = -0.24;
+      leg.add(upperTrouser);
 
       const kneeFold = this.shadowMesh(new THREE.SphereGeometry(0.19, 12, 10), pantsLight);
-      kneeFold.scale.set(1.08, 0.42, 0.94);
-      kneeFold.position.set(0, -0.57, 0.025);
+      kneeFold.scale.set(1.05, 0.42, 0.94);
+      kneeFold.position.set(0, -0.46, 0.025);
       leg.add(kneeFold);
 
-      for (const y of [-0.78, -0.84]) {
-        const cuffFold = this.shadowMesh(new THREE.TorusGeometry(0.14, 0.045, 7, 14), pantsLight);
+      knee.position.y = -0.47;
+      leg.add(knee);
+      const lowerTrouser = this.shadowMesh(new THREE.CapsuleGeometry(0.17, 0.34, 7, 12), pants);
+      lowerTrouser.position.y = -0.19;
+      knee.add(lowerTrouser);
+
+      for (const y of [-0.36, -0.42]) {
+        const cuffFold = this.shadowMesh(new THREE.TorusGeometry(0.13, 0.04, 7, 14), pantsLight);
         cuffFold.position.set(0, y, 0);
         cuffFold.rotation.x = Math.PI / 2;
         cuffFold.scale.set(1, 0.82, 1);
-        leg.add(cuffFold);
+        knee.add(cuffFold);
       }
 
-      const foot = this.shadowMesh(new THREE.SphereGeometry(0.16, 16, 12), skin);
-      foot.scale.set(0.88, 0.62, 1.45);
-      foot.position.set(0, -0.94, 0.105);
-      leg.add(foot);
+      foot.position.y = -0.45;
+      knee.add(foot);
+      const footShape = this.shadowMesh(new THREE.SphereGeometry(0.16, 16, 12), skin);
+      footShape.scale.set(0.88, 0.62, 1.45);
+      footShape.position.set(0, -0.035, 0.105);
+      foot.add(footShape);
       const toes = this.shadowMesh(new THREE.SphereGeometry(0.11, 12, 8), skin);
       toes.scale.set(1, 0.58, 0.82);
-      toes.position.set(0, -0.945, 0.25);
-      leg.add(toes);
+      toes.position.set(0, -0.04, 0.25);
+      foot.add(toes);
 
       this.visual.add(leg);
     }
@@ -241,14 +257,22 @@ export class Player {
       }
     }
 
-    const stride = this.isGrounded ? Math.sin(this.animationTime * 13) : 0.35;
-    const bounce = this.isGrounded ? Math.abs(Math.sin(this.animationTime * 13)) * 0.045 : 0;
+    const phase = this.animationTime * 14;
+    const stride = this.isGrounded ? Math.sin(phase) : 0.12;
+    const leftLift = Math.max(0, Math.sin(phase));
+    const rightLift = Math.max(0, Math.sin(phase + Math.PI));
+    const bounce = this.isGrounded ? (0.025 + Math.abs(Math.sin(phase)) * 0.04) : 0;
     this.body.position.y = bounce;
-    this.body.rotation.z = this.isGrounded ? Math.sin(this.animationTime * 13) * 0.025 : -this.velocityY * 0.009;
-    this.leftLeg.rotation.x = stride * 0.58;
-    this.rightLeg.rotation.x = -stride * 0.58;
-    this.leftArm.rotation.x = -stride * 0.42;
-    this.rightArm.rotation.x = stride * 0.42;
+    this.body.rotation.x = this.isGrounded ? -0.075 + stride * 0.035 : -0.12;
+    this.body.rotation.z = this.isGrounded ? Math.sin(phase) * 0.018 : -this.velocityY * 0.006;
+    this.leftLeg.rotation.x = stride * 0.72;
+    this.rightLeg.rotation.x = -stride * 0.72;
+    this.leftKnee.rotation.x = leftLift * 0.82;
+    this.rightKnee.rotation.x = rightLift * 0.82;
+    this.leftFoot.rotation.x = -leftLift * 0.3;
+    this.rightFoot.rotation.x = -rightLift * 0.3;
+    this.leftArm.rotation.x = -stride * 0.52;
+    this.rightArm.rotation.x = stride * 0.52;
   }
 
   reset() {
@@ -258,6 +282,10 @@ export class Player {
     this.body.position.set(0, 0, 0);
     this.leftLeg.rotation.set(0, 0, 0);
     this.rightLeg.rotation.set(0, 0, 0);
+    this.leftKnee.rotation.set(0, 0, 0);
+    this.rightKnee.rotation.set(0, 0, 0);
+    this.leftFoot.rotation.set(0, 0, 0);
+    this.rightFoot.rotation.set(0, 0, 0);
     this.leftArm.rotation.set(0, 0, 0);
     this.rightArm.rotation.set(0, 0, 0);
     this.velocityY = 0;
