@@ -26,8 +26,9 @@ const clock = new THREE.Timer();
 clock.connect(document);
 
 let score = 0;
+const savedHighestScore = Number(localStorage.getItem('sunset-run-high-score') ?? 0);
+let highestScore = Number.isFinite(savedHighestScore) ? savedHighestScore : 0;
 let gameSpeed = 12;
-let elapsedTime = 0;
 let gameOver = false;
 let paused = false;
 
@@ -88,11 +89,11 @@ function checkGameCollisions() {
 
   // Coin collection
   for (const coin of coins.getCoins()) {
-    if (!coin.visible) continue;
+    if (!coin.visible || coin.userData.collected) continue;
 
     if (checkCollision(playerMesh, coin)) {
       coins.collect(coin);
-      score += 10;
+      score += 1;
     }
   }
 }
@@ -100,14 +101,15 @@ function checkGameCollisions() {
 // End game
 function endGame() {
   gameOver = true;
-  ui.showGameOver();
+  highestScore = Math.max(highestScore, score);
+  localStorage.setItem('sunset-run-high-score', String(highestScore));
+  ui.showGameOver(score, highestScore);
 }
 
 // Restart game
 function restartGame() {
   score = 0;
   gameSpeed = 12;
-  elapsedTime = 0;
 
   gameOver = false;
   paused = false;
@@ -136,7 +138,7 @@ function togglePause(force?: boolean) {
 }
 
 
-new MobileControls({
+new MobileControls(world.renderer.domElement, {
   left: () => {
     if (!gameOver && !paused) {
       player.moveLeft();
@@ -169,16 +171,9 @@ function animate() {
   const deltaTime = Math.min(Math.max(clock.getDelta(), 0), 0.05);
 
   if (!gameOver && !paused) {
-    elapsedTime += deltaTime;
+    gameSpeed = Math.min(12 + Math.floor(score / 20), 24);
 
-    score += deltaTime * 10;
-
-    gameSpeed = Math.min(
-      12 + Math.floor(elapsedTime / 15) * 2,
-      24
-    );
-
-    player.update(deltaTime);
+    player.update(deltaTime, gameSpeed);
 
     world.update(deltaTime, gameSpeed);
 

@@ -3,6 +3,7 @@ export class GameUI {
   private scoreElement: HTMLDivElement;
   private overlay: HTMLDivElement;
   private pauseOverlay: HTMLDivElement;
+  private finalScoreElement: HTMLParagraphElement;
 
   constructor(
     onRestart: () => void,
@@ -23,12 +24,15 @@ export class GameUI {
     const title = document.createElement('h1');
     title.textContent = 'RUN ENDED';
 
+    this.finalScoreElement = document.createElement('p');
+    this.finalScoreElement.className = 'final-score';
+
     const restart = document.createElement('button');
     restart.textContent = 'RUN AGAIN';
 
     restart.addEventListener('click', onRestart);
 
-    this.overlay.append(title, restart);
+    this.overlay.append(title, this.finalScoreElement, restart);
     document.body.appendChild(this.overlay);
 
     // Pause overlay
@@ -56,7 +60,8 @@ export class GameUI {
       `${Math.floor(score).toString().padStart(6, '0')}`;
   }
 
-  showGameOver() {
+  showGameOver(score: number, highestScore: number) {
+    this.finalScoreElement.innerHTML = `YOUR SCORE <strong>${score}</strong><br>HIGHEST SCORE <strong>${highestScore}</strong>`;
     this.overlay.style.display = 'flex';
   }
 
