@@ -1,167 +1,145 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
 
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+:root {
+  font-family: 'DM Sans', sans-serif;
+  color: #fff9f0;
+  background: #181b2a;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-html,
-body {
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-}
-
-body {
-  background: #87ceeb;
-}
-
-canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-
-
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 100%; height: 100%; overflow: hidden; }
+body { background: linear-gradient(155deg, #7fc9d6, #f6a77a 62%, #46394a); }
+canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 
 .score {
   position: fixed;
-  top: 20px;
-  left: 20px;
+  top: max(22px, env(safe-area-inset-top));
+  left: max(22px, env(safe-area-inset-left));
   z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 142px;
+  padding: 12px 18px;
+  border: 1px solid rgba(255, 246, 227, .24);
+  border-radius: 18px;
+  background: linear-gradient(135deg, rgba(38, 43, 58, .76), rgba(38, 43, 58, .48));
+  box-shadow: 0 12px 35px rgba(37, 29, 40, .17), inset 0 1px rgba(255,255,255,.16);
+  color: #fff8e8;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: .025em;
+  backdrop-filter: blur(14px);
+}
 
-  color: white;
-  font-size: 24px;
-  font-weight: bold;
-
-  background: rgba(0, 0, 0, 0.5);
-  padding: 12px 20px;
-  border-radius: 10px;
+.score::before {
+  content: '✦';
+  color: #ffc766;
+  font-size: 19px;
+  text-shadow: 0 0 15px rgba(255, 198, 102, .8);
 }
 
 .game-over {
   position: fixed;
   inset: 0;
   z-index: 20;
-
   display: none;
   flex-direction: column;
-
   justify-content: center;
   align-items: center;
-  gap: 25px;
-
-  background: rgba(0, 0, 0, 0.8);
-  color: white;
+  gap: 20px;
+  padding: 24px;
+  background: radial-gradient(ellipse at 50% 38%, rgba(70, 51, 61, .54), rgba(21, 24, 37, .8));
+  color: #fff8ea;
+  backdrop-filter: blur(8px);
 }
 
 .game-over h1 {
-  font-size: 48px;
-  color: #ff3333;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(42px, 8vw, 76px);
+  font-weight: 700;
+  letter-spacing: .06em;
+  color: #ffe0ae;
+  text-shadow: 0 6px 30px rgba(41, 27, 37, .4);
 }
 
 .game-over button {
-  padding: 15px 35px;
-
-  border: none;
-  border-radius: 8px;
-
-  background: #16a34a;
+  min-width: 176px;
+  padding: 15px 25px;
+  border: 1px solid rgba(255,255,255,.3);
+  border-radius: 15px;
+  background: linear-gradient(135deg, #ff885b, #ec5f55);
+  box-shadow: 0 10px 30px rgba(184, 68, 65, .32), inset 0 1px rgba(255,255,255,.24);
   color: white;
-
-  font-size: 18px;
-  font-weight: bold;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: .12em;
   cursor: pointer;
+  transition: transform .18s ease, box-shadow .18s ease;
 }
 
+.game-over button:hover { transform: translateY(-2px); box-shadow: 0 14px 34px rgba(184, 68, 65, .4); }
 
-/* Mobile controls */
-
-.mobile-controls {
-  position: fixed;
-  inset: 0;
-
-  z-index: 15;
-  pointer-events: none;
-}
-
-/* All control buttons */
-
+.mobile-controls { position: fixed; inset: 0; z-index: 15; pointer-events: none; }
 .control-button {
   position: absolute;
-
-  width: 64px;
-  height: 64px;
-
-  border: 2px solid rgba(255, 255, 255, 0.5);
-  border-radius: 18px;
-
-  background: rgba(0, 0, 0, 0.45);
-  color: white;
-
-  font-size: 30px;
-  font-weight: bold;
-
+  width: 62px;
+  height: 62px;
   display: flex;
   align-items: center;
   justify-content: center;
-
+  border: 1px solid rgba(255, 246, 227, .48);
+  border-radius: 20px;
+  background: rgba(41, 45, 59, .46);
+  box-shadow: 0 8px 24px rgba(30, 25, 35, .2), inset 0 1px rgba(255,255,255,.16);
+  color: #fff8e8;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 22px;
+  font-weight: 700;
   cursor: pointer;
-
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
-
   pointer-events: auto;
+  backdrop-filter: blur(10px);
+  transition: transform .12s ease, background .12s ease;
 }
-
-/* Left button */
-
-.control-button.left {
-  left: 25px;
-  bottom: 30px;
-}
-
-/* Right button */
-
-.control-button.right {
-  left: 100px;
-  bottom: 30px;
-}
-
-/* Jump button */
-
+.control-button.left { left: max(24px, env(safe-area-inset-left)); bottom: max(28px, env(safe-area-inset-bottom)); }
+.control-button.right { left: max(98px, calc(env(safe-area-inset-left) + 98px)); bottom: max(28px, env(safe-area-inset-bottom)); }
 .control-button.jump {
-  right: 25px;
-  bottom: 30px;
-
-  background: rgba(22, 163, 74, 0.8);
+  right: max(24px, env(safe-area-inset-right));
+  bottom: max(28px, env(safe-area-inset-bottom));
+  width: 76px;
+  height: 76px;
+  border-radius: 25px;
+  background: rgba(31, 135, 116, .68);
+  font-size: 13px;
+  letter-spacing: .1em;
 }
-
-/* Pause button */
-
 .control-button.pause {
-  top: 20px;
-  right: 20px;
-
+  top: max(22px, env(safe-area-inset-top));
+  right: max(22px, env(safe-area-inset-right));
   width: 48px;
   height: 48px;
-
-  font-size: 22px;
   border-radius: 50%;
+  font-size: 18px;
+}
+.control-button:active { transform: scale(.91); background-color: rgba(73, 142, 160, .8); }
+
+@media (min-width: 850px) and (pointer: fine) {
+  .mobile-controls .left, .mobile-controls .right, .mobile-controls .jump { opacity: .28; transform: scale(.82); }
+  .mobile-controls .pause { opacity: .58; }
 }
 
-/* Button feedback */
-
-.control-button:active {
-  transform: scale(0.9);
-  background: rgba(59, 130, 246, 0.8);
+@media (max-width: 560px) {
+  .score { top: max(16px, env(safe-area-inset-top)); left: max(16px, env(safe-area-inset-left)); min-width: 118px; padding: 10px 14px; font-size: 16px; }
+  .control-button.left { left: max(16px, env(safe-area-inset-left)); bottom: max(20px, env(safe-area-inset-bottom)); }
+  .control-button.right { left: max(88px, calc(env(safe-area-inset-left) + 88px)); bottom: max(20px, env(safe-area-inset-bottom)); }
+  .control-button.jump { right: max(16px, env(safe-area-inset-right)); bottom: max(20px, env(safe-area-inset-bottom)); }
 }
-
-/* Prevent browser gestures on game */
-
-canvas {
-  touch-action: none;
-}
-

@@ -4,8 +4,6 @@ import * as THREE from 'three';
 export class Obstacles {
   group: THREE.Group;
 
-  private obstacleSpeed = 12;
-
   constructor(scene: THREE.Scene) {
     this.group = new THREE.Group();
 
@@ -48,10 +46,7 @@ export class Obstacles {
   update(deltaTime: number, speed: number) {
     this.group.children.forEach((obstacle) => {
       obstacle.position.z += speed * deltaTime;
-
-      if (obstacle.position.z > 10) {
-        obstacle.position.z = -50;
-      }
+      if (obstacle.position.z > 10) obstacle.position.z = -50;
     });
   }
 

@@ -62,6 +62,7 @@ export class Coins {
       if (coin.position.z > 10) {
         coin.position.z = -60;
       }
+
     });
   }
 

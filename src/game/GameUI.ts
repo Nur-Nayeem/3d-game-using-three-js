@@ -12,7 +12,7 @@ export class GameUI {
     this.scoreElement = document.createElement('div');
 
     this.scoreElement.className = 'score';
-    this.scoreElement.textContent = 'Score: 0';
+    this.scoreElement.textContent = '000000';
 
     document.body.appendChild(this.scoreElement);
 
@@ -21,10 +21,10 @@ export class GameUI {
     this.overlay.className = 'game-over';
 
     const title = document.createElement('h1');
-    title.textContent = 'GAME OVER';
+    title.textContent = 'RUN ENDED';
 
     const restart = document.createElement('button');
-    restart.textContent = 'RESTART';
+    restart.textContent = 'RUN AGAIN';
 
     restart.addEventListener('click', onRestart);
 
@@ -36,11 +36,11 @@ export class GameUI {
     this.pauseOverlay.className = 'game-over';
 
     const pauseTitle = document.createElement('h1');
-    pauseTitle.textContent = 'PAUSED';
+    pauseTitle.textContent = 'TAKE A BREATHER';
     pauseTitle.style.color = '#60a5fa';
 
     const resume = document.createElement('button');
-    resume.textContent = 'RESUME';
+    resume.textContent = 'KEEP RUNNING';
 
     resume.addEventListener('click', onResume);
 
@@ -53,7 +53,7 @@ export class GameUI {
 
   updateScore(score: number) {
     this.scoreElement.textContent =
-      `Score: ${Math.floor(score)}`;
+      `${Math.floor(score).toString().padStart(6, '0')}`;
   }
 
   showGameOver() {

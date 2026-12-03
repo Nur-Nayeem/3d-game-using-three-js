@@ -22,7 +22,8 @@ const coins = new Coins(world.scene);
 world.scene.add(road.group);
 
 // Game variables
-const clock = new THREE.Clock();
+const clock = new THREE.Timer();
+clock.connect(document);
 
 let score = 0;
 let gameSpeed = 12;
@@ -115,7 +116,7 @@ function restartGame() {
   obstacles.reset();
   coins.reset();
 
-  clock.getDelta();
+  clock.reset();
 
   ui.updateScore(score);
   ui.hideGameOver();
@@ -135,7 +136,7 @@ function togglePause(force?: boolean) {
 }
 
 
-const mobileControls = new MobileControls({
+new MobileControls({
   left: () => {
     if (!gameOver && !paused) {
       player.moveLeft();
@@ -164,7 +165,8 @@ const mobileControls = new MobileControls({
 function animate() {
   requestAnimationFrame(animate);
 
-  const deltaTime = Math.min(clock.getDelta(), 0.05);
+  clock.update();
+  const deltaTime = Math.min(Math.max(clock.getDelta(), 0), 0.05);
 
   if (!gameOver && !paused) {
     elapsedTime += deltaTime;
@@ -177,6 +179,8 @@ function animate() {
     );
 
     player.update(deltaTime);
+
+    world.update(deltaTime);
 
     road.update(deltaTime, gameSpeed);
 
@@ -199,3 +203,4 @@ animate();
 window.addEventListener('resize', () => {
   world.resize();
 });
+
