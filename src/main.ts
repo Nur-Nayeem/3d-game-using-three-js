@@ -180,7 +180,7 @@ function animate() {
 
     player.update(deltaTime);
 
-    world.update(deltaTime);
+    world.update(deltaTime, gameSpeed);
 
     road.update(deltaTime, gameSpeed);
 

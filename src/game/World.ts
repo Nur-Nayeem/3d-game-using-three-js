@@ -9,6 +9,7 @@ export class World {
   private readonly fogColor = new THREE.Color(0xffc08b);
   private readonly dayColor = new THREE.Color(0x84c9df);
   private readonly sunsetColor = new THREE.Color(0xff9b72);
+  private readonly sceneryLayers: { objects: THREE.Object3D[]; recycleDistance: number }[] = [];
 
   constructor() {
     this.scene = new THREE.Scene();
@@ -92,6 +93,7 @@ export class World {
     const roundMaterials = [0xff8b5b, 0xf4ac62, 0xd76d63].map(
       (color) => new THREE.MeshStandardMaterial({ color, roughness: 0.94, flatShading: true })
     );
+    const trees: THREE.Object3D[] = [];
 
     for (let i = 0; i < 38; i++) {
       const side = i % 2 === 0 ? -1 : 1;
@@ -103,6 +105,7 @@ export class World {
       tree.position.set(x, 0, z);
       tree.scale.setScalar(scale);
       tree.rotation.y = (row % 3) * 0.42;
+      tree.userData.sceneryLayer = 'trees';
 
       const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.28, 2.6, 6), trunkMaterial);
       trunk.position.y = 1.3;
@@ -128,7 +131,51 @@ export class World {
         }
       }
       this.scene.add(tree);
+      trees.push(tree);
     }
+    this.sceneryLayers.push({ objects: trees, recycleDistance: 117.8 });
+
+    this.addRoadsideDetails();
+  }
+
+  private addRoadsideDetails() {
+    const posts: THREE.Object3D[] = [];
+    const shrubs: THREE.Object3D[] = [];
+    const postMaterial = new THREE.MeshStandardMaterial({ color: 0xeee2ca, roughness: 0.82 });
+    const reflectorMaterial = new THREE.MeshStandardMaterial({ color: 0xffc56e, emissive: 0xb95c35, emissiveIntensity: 0.55, roughness: 0.38 });
+    const shrubMaterials = [0x315849, 0x43644d, 0x587252].map(
+      (color) => new THREE.MeshStandardMaterial({ color, roughness: 1, flatShading: true })
+    );
+
+    for (const side of [-1, 1]) {
+      for (let i = 0; i < 12; i++) {
+        const z = 16 - i * 10;
+        const post = new THREE.Group();
+        post.position.set(side * 5.2, 0, z);
+        const stem = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.85, 0.13), postMaterial);
+        stem.position.y = 0.43;
+        stem.castShadow = true;
+        const reflector = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.2, 0.16), reflectorMaterial);
+        reflector.position.y = 0.68;
+        post.add(stem, reflector);
+        this.scene.add(post);
+        posts.push(post);
+      }
+
+      for (let i = 0; i < 22; i++) {
+        const z = 18 - i * 5.35;
+        const shrub = new THREE.Mesh(new THREE.IcosahedronGeometry(0.48 + (i % 3) * 0.11, 0), shrubMaterials[i % shrubMaterials.length]);
+        shrub.position.set(side * (5.9 + (i % 3) * 0.52), 0.36, z);
+        shrub.scale.set(1.3, 0.85, 1.1);
+        shrub.rotation.y = i * 1.7;
+        shrub.castShadow = true;
+        this.scene.add(shrub);
+        shrubs.push(shrub);
+      }
+    }
+
+    this.sceneryLayers.push({ objects: posts, recycleDistance: 120 });
+    this.sceneryLayers.push({ objects: shrubs, recycleDistance: 117.7 });
   }
 
   private addClouds() {
@@ -148,7 +195,16 @@ export class World {
     }
   }
 
-  update(deltaTime: number) {
+  private updateScenery(deltaTime: number, speed: number) {
+    for (const layer of this.sceneryLayers) {
+      for (const object of layer.objects) {
+        object.position.z += speed * deltaTime;
+        if (object.position.z > 22) object.position.z -= layer.recycleDistance;
+      }
+    }
+  }
+
+  update(deltaTime: number, speed: number) {
     const t = (Math.sin(Date.now() * 0.000045) + 1) * 0.5;
     const color = this.dayColor.clone().lerp(this.sunsetColor, 0.32 + t * 0.18);
     (this.scene.background as THREE.Color).copy(color);
@@ -157,6 +213,7 @@ export class World {
     const cameraLag = Math.min(Math.max(deltaTime, 0), 0.05);
     this.camera.position.x = THREE.MathUtils.damp(this.camera.position.x, this.cameraTarget.x, 2.8, cameraLag);
     this.camera.lookAt(this.cameraTarget);
+    this.updateScenery(cameraLag, speed);
   }
 
   render() {

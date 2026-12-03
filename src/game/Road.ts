@@ -4,6 +4,7 @@ export class Road {
   group: THREE.Group;
 
   private laneMarkers: THREE.Mesh[] = [];
+  private roadsideStones: THREE.Mesh[] = [];
 
   constructor() {
     this.group = new THREE.Group();
@@ -53,6 +54,7 @@ export class Road {
         stone.rotation.y = z * 0.1;
         stone.castShadow = true;
         this.group.add(stone);
+        this.roadsideStones.push(stone);
       }
     }
   }
@@ -61,6 +63,11 @@ export class Road {
     for (const marker of this.laneMarkers) {
       marker.position.z += speed * deltaTime;
       if (marker.position.z > 12) marker.position.z -= 96;
+    }
+
+    for (const stone of this.roadsideStones) {
+      stone.position.z += speed * deltaTime;
+      if (stone.position.z > 18) stone.position.z -= 100;
     }
   }
 }
