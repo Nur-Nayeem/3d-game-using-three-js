@@ -9,9 +9,20 @@ export class Road {
   constructor() {
     this.group = new THREE.Group();
 
+    // Broad forest floor fills the area beyond the road shoulders; without it
+    // the scene background shows through as a flat pale void.
+    const ground = new THREE.Mesh(
+      new THREE.PlaneGeometry(420, 220),
+      new THREE.MeshStandardMaterial({ color: 0x59634b, roughness: 1 })
+    );
+    ground.rotation.x = -Math.PI / 2;
+    ground.position.set(0, -0.16, -38);
+    ground.receiveShadow = true;
+    this.group.add(ground);
+
     const verge = new THREE.Mesh(
       new THREE.PlaneGeometry(11, 112),
-      new THREE.MeshStandardMaterial({ color: 0x776456, roughness: 1 })
+      new THREE.MeshStandardMaterial({ color: 0x705b48, roughness: 1 })
     );
     verge.rotation.x = -Math.PI / 2;
     verge.position.set(0, -0.08, -38);

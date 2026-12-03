@@ -18,6 +18,8 @@ export class Player {
   private readonly rightFoot = new THREE.Group();
   private readonly leftArm = new THREE.Group();
   private readonly rightArm = new THREE.Group();
+  private readonly leftElbow = new THREE.Group();
+  private readonly rightElbow = new THREE.Group();
   private readonly groundY = 0.06;
   private velocityY = 0;
   private isGrounded = true;
@@ -28,191 +30,239 @@ export class Player {
     this.mesh = new THREE.Group();
     this.mesh.position.set(0, this.groundY, 0);
 
-    const skin = new THREE.MeshStandardMaterial({ color: 0xd99a73, roughness: 0.8, flatShading: true });
-    const jacket = new THREE.MeshStandardMaterial({ color: 0x171a20, roughness: 0.94, flatShading: true });
-    const jacketLight = new THREE.MeshStandardMaterial({ color: 0x252932, roughness: 0.92, flatShading: true });
-    const pants = new THREE.MeshStandardMaterial({ color: 0xe6d9b8, roughness: 0.96, flatShading: true });
-    const pantsLight = new THREE.MeshStandardMaterial({ color: 0xcdbf9e, roughness: 0.98, flatShading: true });
-    const shoeMaterial = new THREE.MeshStandardMaterial({ color: 0xb87849, roughness: 0.88, flatShading: true });
-    const hair = new THREE.MeshStandardMaterial({ color: 0x684020, roughness: 0.96, flatShading: true });
-    const eye = new THREE.MeshStandardMaterial({ color: 0x292729, roughness: 0.44 });
-    const trim = new THREE.MeshStandardMaterial({ color: 0xd33727, roughness: 0.72 });
+    // === Materials matching 2nd image ===
+    const skin = new THREE.MeshStandardMaterial({ color: 0xe8b48a, roughness: 0.75, flatShading: false });
+    const tank = new THREE.MeshStandardMaterial({ color: 0x1a2332, roughness: 0.7, flatShading: false }); // dark navy
+    const pants = new THREE.MeshStandardMaterial({ color: 0xf0e6d4, roughness: 0.8, flatShading: false }); // cream / beige
+    const hair = new THREE.MeshStandardMaterial({ color: 0x8b5a2b, roughness: 0.85, flatShading: false });
+    const red = new THREE.MeshStandardMaterial({ color: 0xc0392b, roughness: 0.6, flatShading: false }); // headband + wristband
+    const eye = new THREE.MeshStandardMaterial({ color: 0x222222, roughness: 0.4 });
 
-    // Torso and layered running jacket.
-    const torso = this.shadowMesh(new THREE.CapsuleGeometry(0.36, 0.5, 7, 16), jacket);
-    torso.position.y = 1.4;
-    torso.scale.set(1, 1, 0.82);
+    // ====================== TORSO / TANK TOP ======================
+    // Main torso (slightly tapered)
+    const torso = this.shadowMesh(new THREE.CapsuleGeometry(0.30, 0.55, 12, 20), tank);
+    torso.position.y = 1.38;
+    torso.scale.set(1.05, 1, 0.85);
     this.body.add(torso);
 
-    const backPanel = this.shadowMesh(new THREE.SphereGeometry(1, 18, 14), jacketLight);
-    backPanel.scale.set(0.26, 0.31, 0.065);
-    backPanel.position.set(0, 1.4, -0.292);
-    this.body.add(backPanel);
+    // Slight waist pinch for more natural shape
+    const waist = this.shadowMesh(new THREE.CylinderGeometry(0.27, 0.31, 0.18, 16), tank);
+    waist.position.y = 1.08;
+    waist.scale.z = 0.82;
+    this.body.add(waist);
 
-    const hem = this.shadowMesh(new THREE.TorusGeometry(0.29, 0.035, 8, 20), jacket);
-    hem.position.y = 1.08;
-    hem.rotation.x = Math.PI / 2;
-    hem.scale.set(1, 0.78, 1);
-    this.body.add(hem);
+    // Soft shoulder / armhole feel
+    for (const side of [-1, 1]) {
+      const armhole = this.shadowMesh(new THREE.SphereGeometry(0.09, 12, 10), tank);
+      armhole.position.set(side * 0.32, 1.62, 0);
+      armhole.scale.set(0.7, 1.1, 0.85);
+      this.body.add(armhole);
+    }
 
-    const collar = this.shadowMesh(new THREE.TorusGeometry(0.19, 0.045, 8, 20), jacketLight);
-    collar.position.y = 1.76;
-    collar.rotation.x = Math.PI / 2;
-    this.body.add(collar);
-
-    // Neck and head, with visible face features oriented toward the camera (+Z).
-    const neck = this.shadowMesh(new THREE.CylinderGeometry(0.12, 0.145, 0.22, 12), skin);
-    neck.position.y = 1.78;
+    // ====================== NECK + HEAD ======================
+    const neck = this.shadowMesh(new THREE.CylinderGeometry(0.11, 0.13, 0.18, 12), skin);
+    neck.position.y = 1.72;
     this.body.add(neck);
 
-    const head = this.shadowMesh(new THREE.SphereGeometry(0.285, 24, 18), skin);
-    head.scale.set(0.91, 1.1, 0.94);
-    head.position.y = 2.1;
+    const head = this.shadowMesh(new THREE.SphereGeometry(0.265, 24, 18), skin);
+    head.scale.set(0.92, 1.05, 0.95);
+    head.position.y = 2.02;
     this.body.add(head);
 
-    const hairCap = this.shadowMesh(new THREE.SphereGeometry(0.29, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.57), hair);
-    hairCap.scale.set(0.95, 1.08, 1);
-    hairCap.position.y = 2.15;
+    // ====================== HAIR (messy short style) ======================
+    // Base hair cap
+    const hairCap = this.shadowMesh(new THREE.SphereGeometry(0.28, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.62), hair);
+    hairCap.scale.set(0.98, 1.05, 1.02);
+    hairCap.position.y = 2.08;
     this.body.add(hairCap);
 
-    const headband = this.shadowMesh(new THREE.TorusGeometry(0.258, 0.047, 8, 24), trim);
-    headband.position.y = 2.19;
+    // Spiky / messy locks on top and back
+    const spikes = [
+      { x: 0, y: 2.28, z: -0.05, sx: 0.9, sy: 1.3, sz: 0.7, rx: -0.3 },
+      { x: 0.12, y: 2.25, z: -0.08, sx: 0.7, sy: 1.1, sz: 0.6, rx: -0.25 },
+      { x: -0.12, y: 2.25, z: -0.08, sx: 0.7, sy: 1.1, sz: 0.6, rx: -0.25 },
+      { x: 0.18, y: 2.18, z: 0.02, sx: 0.55, sy: 0.9, sz: 0.5, rx: 0.1 },
+      { x: -0.18, y: 2.18, z: 0.02, sx: 0.55, sy: 0.9, sz: 0.5, rx: 0.1 },
+      { x: 0, y: 2.12, z: -0.22, sx: 1.1, sy: 0.85, sz: 0.7, rx: -0.4 }, // back
+    ];
+    for (const s of spikes) {
+      const spike = this.shadowMesh(new THREE.SphereGeometry(0.12, 10, 8), hair);
+      spike.position.set(s.x, s.y, s.z);
+      spike.scale.set(s.sx, s.sy, s.sz);
+      spike.rotation.x = s.rx;
+      this.body.add(spike);
+    }
+
+    // Red headband
+    const headband = this.shadowMesh(new THREE.TorusGeometry(0.255, 0.038, 8, 24), red);
+    headband.position.y = 2.12;
     headband.rotation.x = Math.PI / 2;
-    headband.scale.set(1, 0.96, 1);
+    headband.scale.set(1, 0.95, 1);
     this.body.add(headband);
 
-    const hairBack = this.shadowMesh(new THREE.SphereGeometry(0.28, 18, 14), hair);
-    hairBack.scale.set(0.95, 0.82, 0.72);
-    hairBack.position.set(0, 2.03, -0.105);
-    this.body.add(hairBack);
-
-    for (let spike = 0; spike < 11; spike++) {
-      const angle = Math.PI * 0.12 + (spike / 10) * Math.PI * 0.76;
-      const x = Math.cos(angle) * 0.23;
-      const z = -0.16 - Math.sin(angle) * 0.12;
-      const lock = this.shadowMesh(new THREE.ConeGeometry(0.09 + (spike % 3) * 0.012, 0.3 + (spike % 4) * 0.045, 6), hair);
-      lock.position.set(x, 1.97 - (spike % 3) * 0.035, z);
-      lock.rotation.z = Math.cos(angle) * 0.62;
-      lock.rotation.x = -0.24;
-      this.body.add(lock);
-    }
-
+    // Ears
     for (const side of [-1, 1]) {
-      const ear = this.shadowMesh(new THREE.SphereGeometry(0.067, 10, 8), skin);
-      ear.scale.set(0.7, 1, 0.68);
-      ear.position.set(side * 0.26, 2.08, 0.005);
+      const ear = this.shadowMesh(new THREE.SphereGeometry(0.06, 10, 8), skin);
+      ear.scale.set(0.65, 1, 0.7);
+      ear.position.set(side * 0.25, 2.0, 0.02);
       this.body.add(ear);
-
-      const eyeWhite = this.shadowMesh(new THREE.SphereGeometry(0.052, 12, 10), shoeMaterial);
-      eyeWhite.scale.set(0.8, 1, 0.38);
-      eyeWhite.position.set(side * 0.105, 2.12, 0.252);
-      this.body.add(eyeWhite);
-      const pupil = this.shadowMesh(new THREE.SphereGeometry(0.025, 10, 8), eye);
-      pupil.scale.z = 0.55;
-      pupil.position.set(side * 0.103, 2.115, 0.272);
-      this.body.add(pupil);
-
-      const brow = this.shadowMesh(new THREE.CapsuleGeometry(0.018, 0.06, 3, 6), hair);
-      brow.position.set(side * 0.105, 2.19, 0.253);
-      brow.rotation.z = side * -0.12;
-      this.body.add(brow);
     }
 
-    const nose = this.shadowMesh(new THREE.SphereGeometry(0.045, 10, 8), skin);
-    nose.scale.set(0.72, 0.62, 0.8);
-    nose.position.set(0, 2.045, 0.275);
+    // Simple face (front-facing)
+    for (const side of [-1, 1]) {
+      const eyeWhite = this.shadowMesh(new THREE.SphereGeometry(0.045, 10, 8), new THREE.MeshStandardMaterial({ color: 0xffffff }));
+      eyeWhite.scale.set(0.75, 1, 0.35);
+      eyeWhite.position.set(side * 0.1, 2.05, 0.24);
+      this.body.add(eyeWhite);
+
+      const pupil = this.shadowMesh(new THREE.SphereGeometry(0.022, 8, 6), eye);
+      pupil.position.set(side * 0.098, 2.045, 0.26);
+      this.body.add(pupil);
+    }
+
+    const nose = this.shadowMesh(new THREE.SphereGeometry(0.035, 8, 6), skin);
+    nose.scale.set(0.7, 0.6, 0.75);
+    nose.position.set(0, 1.98, 0.26);
     this.body.add(nose);
 
-    const mouth = this.shadowMesh(new THREE.BoxGeometry(0.075, 0.012, 0.015), eye);
-    mouth.position.set(0, 1.975, 0.261);
-    this.body.add(mouth);
+    // ====================== BAGGY PANTS ======================
+    // Upper pants (baggy)
+    const upperPants = this.shadowMesh(new THREE.CylinderGeometry(0.34, 0.38, 0.38, 18), pants);
+    upperPants.position.y = 0.92;
+    upperPants.scale.set(1, 1, 0.9);
+    this.body.add(upperPants);
 
-    // Articulated legs: geometry hangs below the hip pivots, so the run cycle bends naturally.
-    this.leftLeg.position.set(-0.18, 0.99, 0);
-    this.rightLeg.position.set(0.18, 0.99, 0);
+    // Extra volume / folds for baggy look
+    for (const side of [-1, 1]) {
+      const fold = this.shadowMesh(new THREE.SphereGeometry(0.18, 12, 10), pants);
+      fold.position.set(side * 0.22, 0.85, 0.05);
+      fold.scale.set(0.9, 1.2, 0.85);
+      this.body.add(fold);
+    }
+
+    // ====================== LEGS ======================
+    this.leftLeg.position.set(-0.17, 0.95, 0);
+    this.rightLeg.position.set(0.17, 0.95, 0);
+
     const legParts = [
       { leg: this.leftLeg, knee: this.leftKnee, foot: this.leftFoot },
       { leg: this.rightLeg, knee: this.rightKnee, foot: this.rightFoot }
     ];
+
     for (const { leg, knee, foot } of legParts) {
-      const upperTrouser = this.shadowMesh(new THREE.CapsuleGeometry(0.22, 0.34, 7, 14), pants);
-      upperTrouser.scale.set(1, 1.08, 0.98);
-      upperTrouser.position.y = -0.24;
-      leg.add(upperTrouser);
+      // Upper leg (baggy)
+      const upper = this.shadowMesh(new THREE.CapsuleGeometry(0.16, 0.32, 10, 16), pants);
+      upper.scale.set(1.15, 1, 1.1);
+      upper.position.y = -0.22;
+      leg.add(upper);
 
-      const kneeFold = this.shadowMesh(new THREE.SphereGeometry(0.19, 12, 10), pantsLight);
-      kneeFold.scale.set(1.05, 0.42, 0.94);
-      kneeFold.position.set(0, -0.46, 0.025);
-      leg.add(kneeFold);
-
-      knee.position.y = -0.47;
+      // Knee joint
+      knee.position.y = -0.48;
       leg.add(knee);
-      const lowerTrouser = this.shadowMesh(new THREE.CapsuleGeometry(0.17, 0.34, 7, 12), pants);
-      lowerTrouser.position.y = -0.19;
-      knee.add(lowerTrouser);
 
-      for (const y of [-0.36, -0.42]) {
-        const cuffFold = this.shadowMesh(new THREE.TorusGeometry(0.13, 0.04, 7, 14), pantsLight);
-        cuffFold.position.set(0, y, 0);
-        cuffFold.rotation.x = Math.PI / 2;
-        cuffFold.scale.set(1, 0.82, 1);
-        knee.add(cuffFold);
-      }
+      const kneeBall = this.shadowMesh(new THREE.SphereGeometry(0.13, 14, 12), pants);
+      kneeBall.scale.set(1.05, 0.85, 1);
+      knee.add(kneeBall);
 
-      foot.position.y = -0.45;
+      // Lower leg (still baggy but tapering a bit)
+      const lower = this.shadowMesh(new THREE.CapsuleGeometry(0.13, 0.34, 10, 14), pants);
+      lower.scale.set(1.2, 1, 1.15);
+      lower.position.y = -0.22;
+      knee.add(lower);
+
+      // Extra baggy volume near ankle
+      const ankleBag = this.shadowMesh(new THREE.SphereGeometry(0.14, 12, 10), pants);
+      ankleBag.position.y = -0.38;
+      ankleBag.scale.set(1.1, 0.7, 1.15);
+      knee.add(ankleBag);
+
+      // Foot (bare)
+      foot.position.y = -0.42;
       knee.add(foot);
-      const footShape = this.shadowMesh(new THREE.SphereGeometry(0.16, 16, 12), skin);
-      footShape.scale.set(0.88, 0.62, 1.45);
-      footShape.position.set(0, -0.035, 0.105);
-      foot.add(footShape);
-      const toes = this.shadowMesh(new THREE.SphereGeometry(0.11, 12, 8), skin);
-      toes.scale.set(1, 0.58, 0.82);
-      toes.position.set(0, -0.04, 0.25);
-      foot.add(toes);
+
+      const footMesh = this.shadowMesh(new THREE.SphereGeometry(0.13, 14, 12), skin);
+      footMesh.scale.set(0.9, 0.55, 1.45);
+      footMesh.position.set(0, -0.02, 0.08);
+      foot.add(footMesh);
+
+      // Simple toes suggestion
+      const toe = this.shadowMesh(new THREE.SphereGeometry(0.07, 10, 8), skin);
+      toe.scale.set(1.3, 0.5, 0.8);
+      toe.position.set(0, -0.04, 0.18);
+      foot.add(toe);
 
       this.visual.add(leg);
     }
 
-    // Shoulder pivots with two-piece sleeves and cuffs.
-    this.leftArm.position.set(-0.38, 1.68, 0);
-    this.rightArm.position.set(0.38, 1.68, 0);
-    for (const [index, arm] of [this.leftArm, this.rightArm].entries()) {
-      const sign = index === 0 ? -1 : 1;
-      const shoulder = this.shadowMesh(new THREE.SphereGeometry(0.2, 16, 12), skin);
-      shoulder.position.set(sign * 0.05, 0, 0);
-      shoulder.scale.set(1, 1.05, 0.92);
+    // ====================== ARMS ======================
+    this.leftArm.position.set(-0.36, 1.62, 0);
+    this.rightArm.position.set(0.36, 1.62, 0);
+
+    const armParts = [
+      { arm: this.leftArm, elbow: this.leftElbow, isLeft: true },
+      { arm: this.rightArm, elbow: this.rightElbow, isLeft: false }
+    ];
+
+    for (const { arm, elbow, isLeft } of armParts) {
+      const sign = isLeft ? -1 : 1;
+
+      // Shoulder
+      const shoulder = this.shadowMesh(new THREE.SphereGeometry(0.11, 14, 12), skin);
+      shoulder.position.set(sign * 0.03, -0.02, 0);
       arm.add(shoulder);
 
-      const upperArm = this.shadowMesh(new THREE.CapsuleGeometry(0.125, 0.31, 6, 12), skin);
-      upperArm.position.set(sign * 0.08, -0.25, 0);
-      upperArm.rotation.z = sign * -0.18;
+      // Upper arm
+      const upperArm = this.shadowMesh(new THREE.CapsuleGeometry(0.09, 0.32, 10, 14), skin);
+      upperArm.position.set(sign * 0.06, -0.24, 0);
+      upperArm.rotation.z = sign * -0.15;
       arm.add(upperArm);
 
-      const forearm = this.shadowMesh(new THREE.CapsuleGeometry(0.09, 0.31, 6, 12), skin);
-      forearm.position.set(sign * 0.13, -0.52, 0.035);
-      forearm.rotation.z = sign * -0.24;
-      arm.add(forearm);
+      // Elbow
+      elbow.position.set(sign * 0.08, -0.42, 0.02);
+      arm.add(elbow);
 
-      if (index === 0) {
-        const wristBand = this.shadowMesh(new THREE.CylinderGeometry(0.102, 0.102, 0.13, 14), trim);
-        wristBand.position.set(sign * 0.15, -0.68, 0.035);
-        wristBand.rotation.z = sign * -0.24;
-        arm.add(wristBand);
+      const elbowBall = this.shadowMesh(new THREE.SphereGeometry(0.08, 12, 10), skin);
+      elbow.add(elbowBall);
+
+      // Forearm
+      const forearm = this.shadowMesh(new THREE.CapsuleGeometry(0.07, 0.30, 10, 14), skin);
+      forearm.position.set(sign * 0.02, -0.18, 0.03);
+      elbow.add(forearm);
+
+      // Red wristband (only left arm like the reference)
+      if (isLeft) {
+        const wristband = this.shadowMesh(new THREE.CylinderGeometry(0.085, 0.085, 0.09, 12), red);
+        wristband.position.set(sign * 0.03, -0.34, 0.03);
+        elbow.add(wristband);
       }
 
-      const hand = this.shadowMesh(new THREE.SphereGeometry(0.105, 14, 10), skin);
-      hand.position.set(sign * 0.16, -0.79, 0.055);
-      hand.scale.set(0.88, 1.1, 0.85);
-      arm.add(hand);
-      this.visual.add(arm);
+      // Hand
+      const hand = this.shadowMesh(new THREE.SphereGeometry(0.075, 14, 12), skin);
+      hand.scale.set(0.9, 1.1, 0.65);
+      hand.position.set(sign * 0.02, -0.36, 0.04);
+      elbow.add(hand);
+
+      // Thumb
+      const thumb = this.shadowMesh(new THREE.CapsuleGeometry(0.025, 0.07, 6, 8), skin);
+      thumb.position.set(sign * 0.07, -0.33, 0.07);
+      thumb.rotation.z = sign * -0.6;
+      elbow.add(thumb);
+
+      this.body.add(arm);
     }
 
-    this.visual.rotation.y = Math.PI;
+    // Final assembly
+    this.visual.rotation.y = Math.PI; // face away from camera
     this.visual.add(this.body);
     this.mesh.add(this.visual);
+
     this.mesh.traverse((object) => {
-      if (object instanceof THREE.Mesh) object.castShadow = true;
+      if (object instanceof THREE.Mesh) {
+        object.castShadow = true;
+        object.receiveShadow = true;
+      }
     });
+
     scene.add(this.mesh);
   }
 
@@ -223,6 +273,7 @@ export class Player {
     return mesh;
   }
 
+  // ===== Movement & Animation (unchanged) =====
   moveLeft() {
     if (this.currentLane > 0) this.currentLane--;
   }
@@ -262,17 +313,32 @@ export class Player {
     const leftLift = Math.max(0, Math.sin(phase));
     const rightLift = Math.max(0, Math.sin(phase + Math.PI));
     const bounce = this.isGrounded ? (0.025 + Math.abs(Math.sin(phase)) * 0.04) : 0;
+
     this.body.position.y = bounce;
-    this.body.rotation.x = this.isGrounded ? -0.075 + stride * 0.035 : -0.12;
-    this.body.rotation.z = this.isGrounded ? Math.sin(phase) * 0.018 : -this.velocityY * 0.006;
-    this.leftLeg.rotation.x = stride * 0.72;
-    this.rightLeg.rotation.x = -stride * 0.72;
-    this.leftKnee.rotation.x = leftLift * 0.82;
-    this.rightKnee.rotation.x = rightLift * 0.82;
-    this.leftFoot.rotation.x = -leftLift * 0.3;
-    this.rightFoot.rotation.x = -rightLift * 0.3;
-    this.leftArm.rotation.x = -stride * 0.52;
-    this.rightArm.rotation.x = stride * 0.52;
+    this.body.rotation.x = this.isGrounded ? 0.22 + stride * 0.04 : 0.18;
+    this.body.rotation.y = this.isGrounded ? Math.sin(phase) * 0.03 : 0;
+    this.body.rotation.z = this.isGrounded ? Math.sin(phase + Math.PI / 2) * 0.03 : -this.velocityY * 0.006;
+
+    this.leftLeg.rotation.x = stride * 0.7;
+    this.rightLeg.rotation.x = -stride * 0.7;
+
+    const leftRecovery = Math.max(0, -Math.sin(phase));
+    const rightRecovery = Math.max(0, -Math.sin(phase + Math.PI));
+
+    this.leftKnee.rotation.x = leftLift * 0.8 + leftRecovery * 0.2;
+    this.rightKnee.rotation.x = rightLift * 0.8 + rightRecovery * 0.2;
+    this.leftFoot.rotation.x = -leftLift * 0.28 + leftRecovery * 0.15;
+    this.rightFoot.rotation.x = -rightLift * 0.28 + rightRecovery * 0.15;
+
+    this.leftArm.rotation.x = -stride * 0.75;
+    this.rightArm.rotation.x = stride * 0.75;
+    this.leftArm.rotation.z = -0.1;
+    this.rightArm.rotation.z = 0.1;
+
+    this.leftElbow.rotation.x = 0.18 + leftLift * 0.16;
+    this.rightElbow.rotation.x = 0.18 + rightLift * 0.16;
+    this.leftElbow.rotation.z = -0.1 + leftLift * 0.15;
+    this.rightElbow.rotation.z = 0.1 - rightLift * 0.15;
   }
 
   reset() {
@@ -288,6 +354,8 @@ export class Player {
     this.rightFoot.rotation.set(0, 0, 0);
     this.leftArm.rotation.set(0, 0, 0);
     this.rightArm.rotation.set(0, 0, 0);
+    this.leftElbow.rotation.set(0, 0, 0);
+    this.rightElbow.rotation.set(0, 0, 0);
     this.velocityY = 0;
     this.isGrounded = true;
     this.animationTime = 0;

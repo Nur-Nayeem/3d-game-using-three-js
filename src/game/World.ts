@@ -95,12 +95,15 @@ export class World {
     );
     const trees: THREE.Object3D[] = [];
 
-    for (let i = 0; i < 38; i++) {
+    // Two staggered tree rows per side keep the horizon populated while
+    // preserving a clear strip beside the road.
+    for (let i = 0; i < 64; i++) {
       const side = i % 2 === 0 ? -1 : 1;
       const row = Math.floor(i / 2);
-      const z = 18 - row * 6.2;
-      const x = side * (9 + (row % 4) * 2.1);
-      const scale = 0.76 + ((row * 17) % 7) * 0.075;
+      const z = 22 - row * 4.35;
+      const innerRow = row % 2 === 0;
+      const x = side * (innerRow ? 9.2 + (row % 4) * 0.45 : 14.8 + (row % 3) * 1.05);
+      const scale = (innerRow ? 0.72 : 0.84) + ((row * 17) % 7) * 0.06;
       const tree = new THREE.Group();
       tree.position.set(x, 0, z);
       tree.scale.setScalar(scale);
@@ -133,7 +136,7 @@ export class World {
       this.scene.add(tree);
       trees.push(tree);
     }
-    this.sceneryLayers.push({ objects: trees, recycleDistance: 117.8 });
+    this.sceneryLayers.push({ objects: trees, recycleDistance: 141.5 });
 
     this.addRoadsideDetails();
   }

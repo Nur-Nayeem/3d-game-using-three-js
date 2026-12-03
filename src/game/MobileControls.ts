@@ -17,16 +17,22 @@ export class MobileControls {
 
     this.container = document.createElement('div');
     this.container.className = 'mobile-controls';
-    this.container.innerHTML = `
-      <div class="swipe-hint">SWIPE  ←  →  ·  ↑ JUMP</div>
-      <button class="control-button pause" aria-label="Pause">Ⅱ</button>
-    `;
+    this.container.innerHTML = `<div class="swipe-hint">SWIPE  ←  →  ·  ↑ JUMP</div>`;
     document.body.appendChild(this.container);
 
-    this.container.querySelector<HTMLButtonElement>('.pause')?.addEventListener('pointerdown', (event) => {
+    const pauseButton = document.createElement('button');
+    pauseButton.className = 'control-button pause pause-control';
+    pauseButton.type = 'button';
+    pauseButton.setAttribute('aria-label', 'Pause game');
+    pauseButton.textContent = 'Ⅱ';
+    pauseButton.addEventListener('click', () => {
+      this.callbacks.pause();
+    });
+    document.body.appendChild(pauseButton);
+
+    pauseButton.addEventListener('pointerdown', (event) => {
       event.preventDefault();
       event.stopPropagation();
-      this.callbacks.pause();
     });
 
     this.canvas.addEventListener('pointerdown', this.onPointerDown, { passive: true });
