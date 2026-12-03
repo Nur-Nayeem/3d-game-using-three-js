@@ -2,6 +2,7 @@ import * as THREE from 'three';
 
 export class Player {
   readonly mesh: THREE.Group;
+  private readonly visual = new THREE.Group();
 
   private readonly lanes = [-3, 0, 3];
   private currentLane = 1;
@@ -24,49 +25,34 @@ export class Player {
     this.mesh.position.set(0, this.groundY, 0);
 
     const skin = new THREE.MeshStandardMaterial({ color: 0xd99a73, roughness: 0.8 });
-    const jacket = new THREE.MeshStandardMaterial({ color: 0xc94f31, roughness: 0.83 });
-    const jacketLight = new THREE.MeshStandardMaterial({ color: 0xe16b43, roughness: 0.78 });
-    const pants = new THREE.MeshStandardMaterial({ color: 0x26344c, roughness: 0.9 });
-    const pantsLight = new THREE.MeshStandardMaterial({ color: 0x34435b, roughness: 0.88 });
-    const shoeMaterial = new THREE.MeshStandardMaterial({ color: 0xe4ded0, roughness: 0.72 });
-    const soleMaterial = new THREE.MeshStandardMaterial({ color: 0x403b39, roughness: 0.9 });
-    const hair = new THREE.MeshStandardMaterial({ color: 0x382820, roughness: 0.96 });
+    const jacket = new THREE.MeshStandardMaterial({ color: 0x171a20, roughness: 0.94 });
+    const jacketLight = new THREE.MeshStandardMaterial({ color: 0x252932, roughness: 0.92 });
+    const pants = new THREE.MeshStandardMaterial({ color: 0xe6d9b8, roughness: 0.96 });
+    const pantsLight = new THREE.MeshStandardMaterial({ color: 0xcdbf9e, roughness: 0.98 });
+    const shoeMaterial = new THREE.MeshStandardMaterial({ color: 0xb87849, roughness: 0.88 });
+    const hair = new THREE.MeshStandardMaterial({ color: 0x684020, roughness: 0.96 });
     const eye = new THREE.MeshStandardMaterial({ color: 0x292729, roughness: 0.44 });
-    const trim = new THREE.MeshStandardMaterial({ color: 0xe9bd83, roughness: 0.62 });
-    const backpack = new THREE.MeshStandardMaterial({ color: 0x28605a, roughness: 0.88 });
-    const buckle = new THREE.MeshStandardMaterial({ color: 0xd9a34f, metalness: 0.42, roughness: 0.45 });
+    const trim = new THREE.MeshStandardMaterial({ color: 0xd33727, roughness: 0.72 });
 
     // Torso and layered running jacket.
-    const torso = this.shadowMesh(new THREE.CapsuleGeometry(0.34, 0.52, 7, 16), jacket);
-    torso.position.y = 1.39;
-    torso.scale.set(1, 1, 0.83);
+    const torso = this.shadowMesh(new THREE.CapsuleGeometry(0.36, 0.5, 7, 16), jacket);
+    torso.position.y = 1.4;
+    torso.scale.set(1, 1, 0.82);
     this.body.add(torso);
 
-    const frontPanel = this.shadowMesh(new THREE.SphereGeometry(1, 18, 14), jacketLight);
-    frontPanel.scale.set(0.25, 0.37, 0.08);
-    frontPanel.position.set(0, 1.4, 0.285);
-    this.body.add(frontPanel);
+    const backPanel = this.shadowMesh(new THREE.SphereGeometry(1, 18, 14), jacketLight);
+    backPanel.scale.set(0.26, 0.31, 0.065);
+    backPanel.position.set(0, 1.4, -0.292);
+    this.body.add(backPanel);
 
-    const zipper = this.shadowMesh(new THREE.BoxGeometry(0.026, 0.54, 0.018), trim);
-    zipper.position.set(0, 1.43, 0.354);
-    this.body.add(zipper);
+    const hem = this.shadowMesh(new THREE.TorusGeometry(0.29, 0.035, 8, 20), jacket);
+    hem.position.y = 1.08;
+    hem.rotation.x = Math.PI / 2;
+    hem.scale.set(1, 0.78, 1);
+    this.body.add(hem);
 
-    for (const side of [-1, 1]) {
-      const chestStripe = this.shadowMesh(new THREE.BoxGeometry(0.11, 0.045, 0.025), trim);
-      chestStripe.position.set(side * 0.235, 1.57, 0.29);
-      chestStripe.rotation.z = side * -0.22;
-      this.body.add(chestStripe);
-
-      const pocket = this.shadowMesh(new THREE.BoxGeometry(0.15, 0.14, 0.04), jacket);
-      pocket.position.set(side * 0.2, 1.2, 0.292);
-      this.body.add(pocket);
-      const pocketZip = this.shadowMesh(new THREE.BoxGeometry(0.09, 0.018, 0.018), buckle);
-      pocketZip.position.set(side * 0.2, 1.25, 0.32);
-      this.body.add(pocketZip);
-    }
-
-    const collar = this.shadowMesh(new THREE.TorusGeometry(0.205, 0.055, 8, 20), jacketLight);
-    collar.position.y = 1.78;
+    const collar = this.shadowMesh(new THREE.TorusGeometry(0.19, 0.045, 8, 20), jacketLight);
+    collar.position.y = 1.76;
     collar.rotation.x = Math.PI / 2;
     this.body.add(collar);
 
@@ -85,10 +71,27 @@ export class Player {
     hairCap.position.y = 2.15;
     this.body.add(hairCap);
 
-    const fringe = this.shadowMesh(new THREE.SphereGeometry(0.2, 16, 10), hair);
-    fringe.scale.set(1.18, 0.36, 0.72);
-    fringe.position.set(0, 2.13, 0.205);
-    this.body.add(fringe);
+    const headband = this.shadowMesh(new THREE.TorusGeometry(0.258, 0.047, 8, 24), trim);
+    headband.position.y = 2.19;
+    headband.rotation.x = Math.PI / 2;
+    headband.scale.set(1, 0.96, 1);
+    this.body.add(headband);
+
+    const hairBack = this.shadowMesh(new THREE.SphereGeometry(0.28, 18, 14), hair);
+    hairBack.scale.set(0.95, 0.82, 0.72);
+    hairBack.position.set(0, 2.03, -0.105);
+    this.body.add(hairBack);
+
+    for (let spike = 0; spike < 11; spike++) {
+      const angle = Math.PI * 0.12 + (spike / 10) * Math.PI * 0.76;
+      const x = Math.cos(angle) * 0.23;
+      const z = -0.16 - Math.sin(angle) * 0.12;
+      const lock = this.shadowMesh(new THREE.ConeGeometry(0.09 + (spike % 3) * 0.012, 0.3 + (spike % 4) * 0.045, 6), hair);
+      lock.position.set(x, 1.97 - (spike % 3) * 0.035, z);
+      lock.rotation.z = Math.cos(angle) * 0.62;
+      lock.rotation.x = -0.24;
+      this.body.add(lock);
+    }
 
     for (const side of [-1, 1]) {
       const ear = this.shadowMesh(new THREE.SphereGeometry(0.067, 10, 8), skin);
@@ -120,59 +123,38 @@ export class Player {
     mouth.position.set(0, 1.975, 0.261);
     this.body.add(mouth);
 
-    // Backpack and shoulder straps add believable depth to the silhouette.
-    const pack = this.shadowMesh(new THREE.BoxGeometry(0.55, 0.66, 0.25, 3, 3, 2), backpack);
-    pack.position.set(0, 1.4, -0.31);
-    this.body.add(pack);
-    const packPocket = this.shadowMesh(new THREE.BoxGeometry(0.36, 0.23, 0.045), jacketLight);
-    packPocket.position.set(0, 1.19, -0.46);
-    this.body.add(packPocket);
-    const packTop = this.shadowMesh(new THREE.BoxGeometry(0.42, 0.1, 0.29), trim);
-    packTop.position.set(0, 1.78, -0.31);
-    this.body.add(packTop);
-    for (const side of [-1, 1]) {
-      const strap = this.shadowMesh(new THREE.CapsuleGeometry(0.055, 0.42, 4, 8), trim);
-      strap.position.set(side * 0.255, 1.42, 0.05);
-      strap.rotation.z = side * -0.12;
-      this.body.add(strap);
-      const buckleMesh = this.shadowMesh(new THREE.BoxGeometry(0.09, 0.09, 0.045), buckle);
-      buckleMesh.position.set(side * 0.24, 1.24, 0.265);
-      this.body.add(buckleMesh);
-    }
-
     // Articulated legs: geometry hangs below the hip pivots, so the run cycle bends naturally.
     this.leftLeg.position.set(-0.18, 0.99, 0);
     this.rightLeg.position.set(0.18, 0.99, 0);
     for (const leg of [this.leftLeg, this.rightLeg]) {
-      const thigh = this.shadowMesh(new THREE.CapsuleGeometry(0.17, 0.34, 6, 12), pants);
-      thigh.position.y = -0.27;
-      leg.add(thigh);
-      const knee = this.shadowMesh(new THREE.SphereGeometry(0.155, 12, 10), pantsLight);
-      knee.position.y = -0.51;
-      leg.add(knee);
-      const shin = this.shadowMesh(new THREE.CapsuleGeometry(0.115, 0.34, 6, 10), pants);
-      shin.position.y = -0.72;
-      leg.add(shin);
-      const cuff = this.shadowMesh(new THREE.CylinderGeometry(0.125, 0.135, 0.07, 12), jacketLight);
-      cuff.position.y = -0.56;
-      leg.add(cuff);
+      const looseTrouser = this.shadowMesh(new THREE.CapsuleGeometry(0.205, 0.58, 7, 14), pants);
+      looseTrouser.scale.set(1, 1.04, 0.96);
+      looseTrouser.position.y = -0.43;
+      leg.add(looseTrouser);
 
-      const outsole = this.shadowMesh(new THREE.BoxGeometry(0.32, 0.1, 0.48), soleMaterial);
-      outsole.position.set(0, -0.99, 0.1);
-      leg.add(outsole);
-      const shoeUpper = this.shadowMesh(new THREE.SphereGeometry(0.18, 16, 12), shoeMaterial);
-      shoeUpper.scale.set(0.9, 0.62, 1.35);
-      shoeUpper.position.set(0, -0.92, 0.09);
-      leg.add(shoeUpper);
-      const toeCap = this.shadowMesh(new THREE.BoxGeometry(0.23, 0.085, 0.16), shoeMaterial);
-      toeCap.position.set(0, -0.9, 0.25);
-      leg.add(toeCap);
-      for (let lace = 0; lace < 3; lace++) {
-        const laceBar = this.shadowMesh(new THREE.BoxGeometry(0.12, 0.018, 0.025), pantsLight);
-        laceBar.position.set(0, -0.83 - lace * 0.035, 0.13 - lace * 0.035);
-        leg.add(laceBar);
+      const kneeFold = this.shadowMesh(new THREE.SphereGeometry(0.19, 12, 10), pantsLight);
+      kneeFold.scale.set(1.08, 0.42, 0.94);
+      kneeFold.position.set(0, -0.57, 0.025);
+      leg.add(kneeFold);
+
+      for (const y of [-0.78, -0.84]) {
+        const cuffFold = this.shadowMesh(new THREE.TorusGeometry(0.14, 0.045, 7, 14), pantsLight);
+        cuffFold.position.set(0, y, 0);
+        cuffFold.rotation.x = Math.PI / 2;
+        cuffFold.scale.set(1, 0.82, 1);
+        leg.add(cuffFold);
       }
-      this.mesh.add(leg);
+
+      const foot = this.shadowMesh(new THREE.SphereGeometry(0.16, 16, 12), skin);
+      foot.scale.set(0.88, 0.62, 1.45);
+      foot.position.set(0, -0.94, 0.105);
+      leg.add(foot);
+      const toes = this.shadowMesh(new THREE.SphereGeometry(0.11, 12, 8), skin);
+      toes.scale.set(1, 0.58, 0.82);
+      toes.position.set(0, -0.945, 0.25);
+      leg.add(toes);
+
+      this.visual.add(leg);
     }
 
     // Shoulder pivots with two-piece sleeves and cuffs.
@@ -180,34 +162,38 @@ export class Player {
     this.rightArm.position.set(0.38, 1.68, 0);
     for (const [index, arm] of [this.leftArm, this.rightArm].entries()) {
       const sign = index === 0 ? -1 : 1;
-      const shoulder = this.shadowMesh(new THREE.SphereGeometry(0.2, 16, 12), jacket);
+      const shoulder = this.shadowMesh(new THREE.SphereGeometry(0.2, 16, 12), skin);
       shoulder.position.set(sign * 0.05, 0, 0);
       shoulder.scale.set(1, 1.05, 0.92);
       arm.add(shoulder);
 
-      const upperSleeve = this.shadowMesh(new THREE.CapsuleGeometry(0.14, 0.31, 6, 10), jacketLight);
-      upperSleeve.position.set(sign * 0.08, -0.25, 0);
-      upperSleeve.rotation.z = sign * -0.18;
-      arm.add(upperSleeve);
+      const upperArm = this.shadowMesh(new THREE.CapsuleGeometry(0.125, 0.31, 6, 12), skin);
+      upperArm.position.set(sign * 0.08, -0.25, 0);
+      upperArm.rotation.z = sign * -0.18;
+      arm.add(upperArm);
 
-      const forearm = this.shadowMesh(new THREE.CapsuleGeometry(0.105, 0.28, 6, 10), jacket);
+      const forearm = this.shadowMesh(new THREE.CapsuleGeometry(0.09, 0.31, 6, 12), skin);
       forearm.position.set(sign * 0.13, -0.52, 0.035);
       forearm.rotation.z = sign * -0.24;
       arm.add(forearm);
 
-      const cuff = this.shadowMesh(new THREE.CylinderGeometry(0.105, 0.11, 0.1, 12), trim);
-      cuff.position.set(sign * 0.15, -0.68, 0.035);
-      cuff.rotation.z = sign * -0.24;
-      arm.add(cuff);
+      if (index === 0) {
+        const wristBand = this.shadowMesh(new THREE.CylinderGeometry(0.102, 0.102, 0.13, 14), trim);
+        wristBand.position.set(sign * 0.15, -0.68, 0.035);
+        wristBand.rotation.z = sign * -0.24;
+        arm.add(wristBand);
+      }
 
       const hand = this.shadowMesh(new THREE.SphereGeometry(0.105, 14, 10), skin);
       hand.position.set(sign * 0.16, -0.79, 0.055);
       hand.scale.set(0.88, 1.1, 0.85);
       arm.add(hand);
-      this.mesh.add(arm);
+      this.visual.add(arm);
     }
 
-    this.mesh.add(this.body);
+    this.visual.rotation.y = Math.PI;
+    this.visual.add(this.body);
+    this.mesh.add(this.visual);
     this.mesh.traverse((object) => {
       if (object instanceof THREE.Mesh) object.castShadow = true;
     });
